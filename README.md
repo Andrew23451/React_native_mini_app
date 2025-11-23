@@ -38,5 +38,3 @@ This project demonstrates the integration of hardware components (sensor, servo,
 - TypeScript/TSX files for the mobile interface
 
 ---
-
-If you would like improvements, images, or a more professional README style with badges and diagrams, let me know!
