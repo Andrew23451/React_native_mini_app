@@ -3,7 +3,7 @@
 This repository contains the projects I created during the **IP Workshop**, held between **10–20 August 2025**.  
 All projects were built using the **Raspberry Pi Pico** (originally released in 2022), focusing on learning microcontroller programming, sensors, actuators, and basic IoT interaction.
 
-## 🟢 LED Games & Experiments
+## LED Games & Experiments
 
 During the workshop I experimented with the Raspberry Pi Pico by creating various light-based mini-games and animations, including:
 
@@ -14,7 +14,7 @@ During the workshop I experimented with the Raspberry Pi Pico by creating variou
 
 These projects helped me understand timing, GPIO control, PWM, and how to combine hardware components creatively.
 
-## ❄️ Final Project – Mini Smart Air Conditioner  
+## Final Project – Mini Smart Air Conditioner  
 **Key files:** `file.tsx` and `Final_project.py`
 
 The final project of the workshop was a **mini smart air-conditioning system** controlled through a mobile application.  
@@ -29,7 +29,7 @@ Its core features include:
 
 This project demonstrates the integration of hardware components (sensor, servo, fan) with both Python logic on the microcontroller and a TypeScript/TSX front-end for mobile interaction.
 
-## 📁 Repository Contents
+## Repository Contents
 
 - LED experiments and buzzer test programs  
 - scripts demonstrating basic Pico functionality  
