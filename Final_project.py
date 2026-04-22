@@ -3,7 +3,7 @@ from machine import Pin, PWM, ADC
 import math
 from motor import Motor
 
-# === TEMPERATURA ===
+# Temperature
 adc = ADC(Pin(26))
 R0 = 10000
 BETA = 4275
@@ -15,12 +15,12 @@ def read_temperature():
     temperature = 1.0 / (math.log(R / R0) / BETA + 1.0 / 298.15) - 273.15
     return temperature
 
-# === MOTOR ===
+# Engine
 m = Motor((8, 9))
 current_speed = 0.0
 speed_map = {"0": 0.0, "1": 0.2, "2": 0.4, "3": 0.7}
 
-# === SERVO ===
+# Servo
 servo = PWM(Pin(3))
 servo.freq(50)
 
@@ -30,7 +30,7 @@ def servo_angle(angle):
     duty = int(min_duty + (angle / 180) * (max_duty - min_duty))
     servo.duty_u16(duty)
 
-# === STĂRI GLOBALE ===
+# Global attributions
 servo_state = "off"
 sweep_angle = 0
 sweep_dir = 1
@@ -38,17 +38,17 @@ last_move = time.ticks_ms()
 servo_amplitude = 0
 servo_target_amplitude = 0
 
-# === FUNCȚII SERVO ===
+# The functions for the servo to work
 def servo_sweep():
     global sweep_angle, sweep_dir, last_move, servo_amplitude
     now = time.ticks_ms()
-    if time.ticks_diff(now, last_move) > 40:   # creștem delay-ul (25 → 40 ms) pentru mișcare mai lentă
+    if time.ticks_diff(now, last_move) > 40:   #
         if servo_amplitude < servo_target_amplitude:
-            servo_amplitude += 1               # mai fin, crește cu 1 în loc de 2
+            servo_amplitude += 1               # if increasing by 1 will be a lot smoother
         elif servo_amplitude > servo_target_amplitude:
-            servo_amplitude -= 1               # scade tot cu 1
+            servo_amplitude -= 1               
 
-        sweep_angle += sweep_dir * 1           # pas mai mic (1 în loc de 2)
+        sweep_angle += sweep_dir
         if sweep_angle > servo_amplitude:
             sweep_angle = servo_amplitude
             sweep_dir = -1
@@ -60,7 +60,7 @@ def servo_sweep():
         last_move = now
 
 
-# === WIFI ===
+# The WIFI Connection
 SSID = "IPW-Users-2025"
 PASSWORD = "ipwusers"
 
@@ -76,7 +76,7 @@ wlan = wifi_connect()
 HOST = wlan.ifconfig()[0]
 print("Pico listening at http://%s:80" % HOST)
 
-# === HTTP HELPERS ===
+# Working with the HTTP and sockets
 def http_response(conn, code=200, ctype="application/json", body="{}"):
     msg = "HTTP/1.1 %d OK\r\nContent-Type: %s\r\nAccess-Control-Allow-Origin: *\r\nContent-Length: %d\r\n\r\n%s" % (
         code, ctype, len(body), body)
@@ -104,7 +104,7 @@ def query_value(path, key, default=None):
                 return v
     return default
 
-# === SERVER NON-BLOCANT ===
+# Non blocking server
 addr = socket.getaddrinfo("0.0.0.0", 80)[0][-1]
 s = socket.socket()
 s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
@@ -114,7 +114,7 @@ s.setblocking(False)
 connections = []
 
 while True:
-    r, _, _ = select.select([s] + connections, [], [], 0)
+    r, _, _ = select.select([s] + connections, [], [], 0) # type: ignore
     for sock in r:
         if sock is s:
             try:
@@ -138,10 +138,10 @@ while True:
                     speed_req = query_value(path, "speed", None)
                     servo_req = query_value(path, "servo", "off")
 
-                    # --- CITIRE TEMPERATURA ---
+                    # Read the temperature from the sensor
                     temp = read_temperature()
 
-                    # --- LOGICA TEMPERATURA ---
+                    # Apply the logic on it
                     if temp < temp_thr:
                         current_speed = 0.0
                         servo_state = "off"
@@ -168,6 +168,8 @@ while True:
                 elif path == "/status":
                     temp = read_temperature()
                     motor_status = f"{current_speed:.2f}" if current_speed > 0 else "OFF"
+                    # Make sure that I create another HTTP Response in order to display
+                    # the temperature on the app
                     http_response(sock, 200, "application/json",
                                   json.dumps({
                                       "temp_actual": round(temp, 2),
